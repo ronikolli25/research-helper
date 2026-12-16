@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mentorship Research Helper</title>
+<meta name="description" content="Turn an article into an APA citation and annotation for a mentorship annotated bibliography.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Research">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1d3fd1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study tool, like a well-kept reference desk; plain, exact, quick on a phone.
+   IDEA: the index card. Each source becomes one card with the citation hanging-indented on top.
+   PICTURE: the live entry card itself, set in a serif like the final paper, is the picture.
+   COLOUR and TYPE: white paper, near-black ink, one pen blue for actions, a yellow bookmark accent. Hanken Grotesk for controls, Source Serif 4 for entries.
+   LAYOUT: one column up to 720px, a bottom tab bar on phones, safe-area padding for the home screen app. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#111318);--paper:light-dark(#ffffff,#1a1d24);--ink:light-dark(#14161c,#eceef3);
+  --muted:light-dark(#5b6170,#a3a9b8);--line:light-dark(#dfe2ea,#2d323d);--blue:light-dark(#1d3fd1,#7d95ff);
+  --blue-ink:light-dark(#ffffff,#0b1236);--soft:light-dark(#eef1fd,#1c2340);--mark:#ffcc00;--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+.wrap{max-width:720px;margin:0 auto;padding:20px max(4vw,16px) 32px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header.top img{width:40px;height:40px;border-radius:10px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+h2{font-size:32px;line-height:1.05;margin:8px 0 6px;text-wrap:balance}
+label{display:block;font-weight:500;margin:16px 0 6px}
+.hint{color:var(--muted);font-size:14px;margin:4px 0 0}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.primary,.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row.full>*{flex:1 1 140px}
+.mode{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
+.mode b{font-weight:700}
+.status{min-height:24px;margin-top:10px;font-size:15px;color:var(--muted)}
+.status.err{color:var(--bad)}
+.card{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:22px 20px 18px;margin-top:18px;box-shadow:0 8px 0 -4px var(--line)}
+.card::after{content:"";position:absolute;top:-1.5px;right:22px;width:18px;height:26px;background:var(--mark);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.entry{font-family:"Source Serif 4","Times New Roman",serif;font-size:17px;line-height:1.6}
+.entry .cite{padding-left:2em;text-indent:-2em;margin:0 0 12px;overflow-wrap:anywhere}
+.entry p{margin:0 0 12px}
+.entry .n{font-family:"Hanken Grotesk",sans-serif;font-size:13px;color:var(--muted);margin-bottom:6px}
+.check{font-size:14px;background:light-dark(#fff7d6,#3a3214);border-radius:10px;padding:8px 12px;margin-top:8px}
+.edit textarea{font-family:"Source Serif 4","Times New Roman",serif;font-size:16px}
+.list{display:grid;gap:4px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tools button{min-height:40px;padding:6px 14px;font-size:14px}
+ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin:6px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--paper);border-top:1.5px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{flex:1;border:0;background:none;flex-direction:column;gap:0;font-size:13px;font-weight:500;color:var(--muted);min-height:52px;border-radius:10px}
+nav.tabs button[aria-current=page]{color:var(--blue);font-weight:700;background:var(--soft)}
+nav.tabs .count{font-size:12px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;display:none;gap:12px;align-items:center;z-index:9;max-width:92vw}
+.toast button{min-height:36px;padding:4px 12px;background:transparent;color:var(--bg);border-color:var(--bg)}
+details{margin-top:18px;border-top:1.5px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.spin{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:r .8s linear infinite;vertical-align:-3px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+[hidden]{display:none!important}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;max-width:720px;margin:0 auto;border:0;border-bottom:1.5px solid var(--line)}body{padding-bottom:env(safe-area-inset-bottom)}.toast{bottom:24px}}
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="new" aria-current="page">New entry</button>
+  <button data-tab="list">Bibliography <span class="count" id="count">0 entries</span></button>
+  <button data-tab="settings">Settings</button>
+</nav>
+
+<div class="wrap">
+<header class="top">
+  <img src="apple-touch-icon.png" alt="">
+  <div><h1>Research Helper</h1><p class="sub">APA citation and annotation, in your bibliography's format</p></div>
+</header>
+
+<!-- NEW ENTRY -->
+<section id="tab-new">
+  <form id="form">
+    <label for="url">Article link</label>
+    <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
+    <label for="text">Article text</label>
+    <textarea id="text" placeholder="Paste the article, report or abstract here."></textarea>
+    <p class="hint" id="textHint">In Safari, open the article, tap the aA button, choose Show Reader, then select all and copy.</p>
+    <label for="notes">Anything to point out <span class="sub">(optional)</span></label>
+    <input id="notes" autocomplete="off" placeholder="e.g. focus on the forecasting section">
+    <div class="row full"><button class="primary" id="go" type="submit">Write entry</button></div>
+    <div class="mode" id="modeBox"></div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <div id="handoff" hidden>
+    <h2>Use the Claude app</h2>
+    <ol class="steps">
+      <li>Tap <b>Copy prompt</b>. It holds your link, text and format rules.</li>
+      <li>Open the Claude app, paste it into a new chat, and send.</li>
+      <li>Copy Claude's whole reply, paste it below, and tap <b>Read reply</b>.</li>
+    </ol>
+    <div class="row full">
+      <button class="primary" id="copyPrompt" type="button">Copy prompt</button>
+      <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>
+    </div>
+    <label for="reply">Claude's reply</label>
+    <textarea id="reply" placeholder="Paste the reply here."></textarea>
+    <div class="row"><button id="readReply" type="button">Read reply</button></div>
+  </div>
+
+  <div id="result" hidden>
+    <div class="card">
+      <div class="entry" id="preview"></div>
+      <div id="checks"></div>
+      <div class="edit" id="editBox" hidden>
+        <label for="eCite">Citation <span class="sub">(words between *stars* show in italics)</span></label>
+        <textarea id="eCite" style="min-height:90px"></textarea>
+        <label for="eSum">Summary paragraph</label>
+        <textarea id="eSum" style="min-height:180px"></textarea>
+        <label for="eEval">Evaluation and relevance paragraph</label>
+        <textarea id="eEval" style="min-height:180px"></textarea>
+      </div>
+    </div>
+    <div class="row full">
+      <button class="primary" id="save" type="button">Save to bibliography</button>
+      <button id="editBtn" type="button">Edit</button>
+      <button id="copyOne" type="button">Copy</button>
+    </div>
+  </div>
+</section>
+
+<!-- BIBLIOGRAPHY -->
+<section id="tab-list" hidden>
+  <h2>Your bibliography</h2>
+  <p class="sub" id="storeNote"></p>
+  <div class="row">
+    <button class="primary" id="copyAll" type="button">Copy all for Google Docs</button>
+    <button id="exportTxt" type="button">Download .txt</button>
+  </div>
+  <label for="order">Order</label>
+  <select id="order"><option value="az">A to Z by author (APA order)</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+  <div class="list" id="list"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" hidden>
+  <h2>Settings</h2>
+  <label for="focus">Your research focus</label>
+  <textarea id="focus" style="min-height:90px"></textarea>
+  <p class="hint">The second paragraph of each annotation connects the source to this.</p>
+
+  <label for="key">Anthropic API key <span class="sub">(optional)</span></label>
+  <input id="key" type="password" autocomplete="off" placeholder="sk-ant-…">
+  <p class="hint">Only needed when the app is opened outside claude.ai and you want one-tap entries that can read links by themselves. The key stays on this phone and is sent only to Anthropic. Each entry costs a few cents of API credit. Without a key, the app uses the free Claude app handoff.</p>
+  <div class="row"><button id="saveSettings" class="primary" type="button">Save settings</button><button id="clearKey" type="button">Remove key</button></div>
+
+  <details>
+    <summary>Add to your iPhone home screen</summary>
+    <ol class="steps">
+      <li>Open this app's web address in Safari.</li>
+      <li>Tap the Share button, then <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. It opens full screen like a normal app.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>What the app checks for</summary>
+    <p class="hint">APA 7 citation on top with a hanging indent. Two paragraphs: what the source says, with its key numbers, then why it is credible and useful for your project. Formal tone, no first person, under one page. Rules from Mr. Cook's annotated bibliography handout and the examples in your Google Doc.</p>
+  </details>
+</section>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo" type="button" hidden>Undo</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ital = s => esc(s).replace(/\*([^*]+)\*/g, "<i>$1</i>");
+const plain = s => String(s ?? "").replace(/\*([^*]+)\*/g, "$1");
+const ls = {get(k, d){try{const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v)}catch{return d}},
+            set(k, v){try{localStorage.setItem(k, JSON.stringify(v))}catch{}}};
+
+const DEFAULT_FOCUS = "How artificial intelligence can be implemented in corporate finance and business operations at Performance Food Group, including its benefits, risks and practical applications.";
+let settings = Object.assign({focus: DEFAULT_FOCUS, key: ""}, ls.get("rh.settings", {}));
+let sample = null, downloads = null, current = null, lastDeleted = null;
+let entries = ls.get("rh.entries", []);
+
+/* ---------- Storage: claude.ai keeps entries in your account, elsewhere they stay on this device ---------- */
+let store = {
+  kind: "local",
+  async save(e){ ls.set("rh.entries", entries) },
+  async remove(id){ ls.set("rh.entries", entries) }
+};
+
+/* ---------- The prompt: your format, your examples, your focus ---------- */
+const EXAMPLES = `Example citation:
+Singla, A., Sukharevsky, A., Hall, B., Yee, L., & Chui, M. (2025, November 5). *The state of AI in 2025: Agents, innovation, and transformation*. McKinsey & Company. https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025
+
+Example summary paragraph:
+This report examines the growing adoption of artificial intelligence across businesses and its influence on organizational performance, innovation, and decision-making. Based on a global survey, the research finds that 88% of respondents report regular AI use in at least one business function. Although many organizations have experienced improvements in efficiency and innovation, only 39% report an impact on enterprise-level earnings before interest and taxes (EBIT). The report also emphasizes that companies achieving greater value from AI are more likely to redesign existing workflows and integrate AI into their business strategies rather than simply adopt new technologies.
+
+Example evaluation paragraph:
+This source provides valuable insight into the opportunities and challenges associated with implementing AI in a corporate environment. It demonstrates that adopting AI does not automatically guarantee improved business performance; organizations must understand how to integrate the technology effectively. This is particularly relevant to exploring AI implementation at Performance Food Group, where identifying practical applications and evaluating their impact on business operations and decision-making are important considerations.
+
+Example citation (journal article):
+Walter, A., Ahsan, K., & Rahman, S. (2025). Application of artificial intelligence in demand planning for supply chains: A systematic literature review. *The International Journal of Logistics Management, 36*(3), 672–719. https://doi.org/10.1108/IJLM-02-2024-0120`;
+
+function buildPrompt({url, text, notes}, forChat){
+  return `You are helping a high school senior write one entry for a mentorship annotated bibliography. Match the student's existing entries exactly.
+
+RESEARCH FOCUS (connect the second paragraph to this):
+${settings.focus}
+
+FORMAT RULES (from the teacher's handout):
+- APA 7th edition citation. Italicize titles of standalone works (reports, books, web pages, frameworks) and the journal name plus volume number of articles. Mark italics with *asterisks*. Use (n.d.) when there is no date. End with the DOI as https://doi.org/... when there is one, otherwise the URL. Use sentence case for titles of works.
+- Exactly two paragraphs after the citation.
+- Paragraph 1 (summary, 5 to 7 sentences): start with "This [report/article/framework/study] examines..." and explain the purpose, method and main findings. Include specific numbers, sample sizes or named categories from the source.
+- Paragraph 2 (evaluation and reflection, 4 to 5 sentences): assess why the source is credible or limited, then explain how it is useful for the research focus, naming Performance Food Group where it fits.
+- Formal academic tone. No first person (no I, me, my, we, our). No contractions. Third person only.
+- About 200 to 280 words total, never more than one page.
+- Use only facts found in the source. Never invent numbers, authors or dates. If something needed for the citation is missing, put a short note in "needs_check".
+${notes ? `\nSTUDENT NOTE: ${notes}\n` : ""}
+${EXAMPLES}
+
+SOURCE
+Link: ${url || "(none given)"}
+${text ? `Text:\n"""\n${text.slice(0, 60000)}\n"""` : (url ? "No text was pasted. Open the link and read the page before writing." : "")}
+
+${forChat ? "Reply with ONLY this JSON object, in a single code block, and nothing else:" : "Return ONLY this JSON object, with no other text:"}
+{"citation": "...", "summary": "...", "evaluation": "...", "needs_check": ["..."]}`;
+}
+
+function parseReply(raw){
+  const s = String(raw || "");
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("No entry found in the reply. Copy Claude's whole answer and try again.");
+  const o = JSON.parse(s.slice(a, b + 1));
+  if (!o.citation || !o.summary || !o.evaluation) throw new Error("The reply is missing the citation or a paragraph.");
+  return {citation: String(o.citation).trim(), summary: String(o.summary).trim(), evaluation: String(o.evaluation).trim(),
+          needs_check: Array.isArray(o.needs_check) ? o.needs_check.map(String).filter(x => x && x !== "...") : []};
+}
+
+/* ---------- Three ways to reach Claude ---------- */
+async function viaClaudeAi(input){
+  const r = await sample(buildPrompt(input, false), {modelTier: "default",
+    onText: ({text}) => { status(`<span class="spin"></span> Writing… ${text.length > 20 ? Math.min(99, Math.round(text.length / 18)) + "%" : ""}`) }});
+  return parseReply(r.text);
+}
+
+async function viaApi(input){
+  const messages = [{role: "user", content: buildPrompt(input, false)}];
+  const body = {model: "claude-opus-5-5", max_tokens: 8000, output_config: {effort: "low"}, fallbacks: "default", messages};
+  if (input.url && !input.text) body.tools = [{type: "web_fetch_20260209", name: "web_fetch", max_uses: 2}];
+  for (let turn = 0; turn < 4; turn++){
+    const res = await fetch("https://api.anthropic.com/v1/messages", {method: "POST", headers: {
+      "content-type": "application/json", "x-api-key": settings.key, "anthropic-version": "2026-10-21",
+      "anthropic-beta": "server-side-fallback-2026-07-01", "anthropic-dangerous-direct-browser-access": "true"}, body: JSON.stringify(body)});
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(res.status === 401 ? "The API key was not accepted. Check it in Settings." :
+      res.status === 429 ? "Too many requests. Wait a minute and try again." : (data.error?.message || `API error ${res.status}`));
+    if (data.stop_reason === "pause_turn"){ messages.push({role: "assistant", content: data.content}); continue; }
+    if (data.stop_reason === "refusal") throw new Error("Claude declined this source. Try pasting the text instead.");
+    return parseReply((data.content || []).filter(c => c.type === "text").map(c => c.text).join("\n"));
+  }
+  throw new Error("Claude took too long reading the link. Paste the text instead.");
+}
+
+function engine(){ return settings.key ? "api" : sample ? "claude" : "handoff"; }
+
+function renderMode(){
+  const e = engine(), box = $("#modeBox");
+  box.innerHTML = e === "claude" ? "<span><b>Using Claude through your claude.ai account.</b> No key needed. Paste the article text, since links can't be opened from here.</span>"
+    : e === "api" ? "<span><b>Using your API key.</b> A link alone is enough; Claude will open it.</span>"
+    : "<span><b>Free mode:</b> the app writes a prompt for the Claude app, and you paste the reply back.</span>";
+  $("#textHint").hidden = e === "api";
+  $("#go").textContent = e === "handoff" ? "Make prompt" : "Write entry";
+}
+
+function status(html, err){ const s = $("#status"); s.innerHTML = html; s.className = "status" + (err ? " err" : ""); }
+
+function input(){ return {url: $("#url").value.trim(), text: $("#text").value.trim(), notes: $("#notes").value.trim()}; }
+
+$("#form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const inp = input();
+  if (!inp.url && !inp.text){ status("Add a link or paste the article text first.", true); return; }
+  const e = engine();
+  if (e === "handoff"){ $("#handoff").hidden = false; status("Prompt ready. Follow the three steps below."); $("#handoff").scrollIntoView({behavior: "smooth"}); return; }
+  if (e === "claude" && !inp.text){
+    status("Paste the article text too. From inside claude.ai the app can't open links. Or use the Claude app steps below.", true);
+    $("#handoff").hidden = false; return;
+  }
+  $("#go").disabled = true; status('<span class="spin"></span> Reading the source and writing…');
+  try { show(e === "api" ? await viaApi(inp) : await viaClaudeAi(inp), inp.url); status("Done. Read it over, edit if needed, then save."); }
+  catch (err){
+    const m = err?.code === "rate_limited" ? "Claude is busy. Wait a minute and try again."
+      : err?.code === "not_granted" ? "Claude access was not allowed. You can still use the Claude app steps below."
+      : (err?.message || "Something went wrong.");
+    status(esc(m), true); if (err?.code === "not_granted") $("#handoff").hidden = false;
+  } finally { $("#go").disabled = false; }
+});
+
+$("#copyPrompt").addEventListener("click", async () => {
+  const inp = input();
+  if (!inp.url && !inp.text){ status("Add a link or paste the article text first.", true); return; }
+  await copyText(buildPrompt(inp, true)) ? toast("Prompt copied. Paste it into Claude.") : toast("Copy failed. Long-press to copy instead.");
+});
+$("#readReply").addEventListener("click", () => {
+  try { show(parseReply($("#reply").value), input().url); status("Entry ready. Read it over, then save."); $("#reply").value = ""; }
+  catch (err){ status(esc(err.message), true); }
+});
+
+/* ---------- Preview, edit, save ---------- */
+function entryHtml(e, n){
+  return `${n ? `<div class="n">${n}</div>` : ""}<p class="cite">${ital(e.citation)}</p><p>${esc(e.summary)}</p><p>${esc(e.evaluation)}</p>`;
+}
+function show(e, url){
+  current = Object.assign({id: "e" + Date.now().toString(36), created: Date.now(), url: url || ""}, e);
+  $("#preview").innerHTML = entryHtml(current);
+  $("#checks").innerHTML = current.needs_check?.length ? `<div class="check"><b>Double-check:</b> ${current.needs_check.map(esc).join("; ")}</div>` : "";
+  $("#editBox").hidden = true; $("#preview").hidden = false; $("#editBtn").textContent = "Edit";
+  $("#result").hidden = false; $("#handoff").hidden = true;
+  $("#result").scrollIntoView({behavior: "smooth", block: "start"});
+}
+function readEdits(){
+  if (!$("#editBox").hidden){ current.citation = $("#eCite").value.trim(); current.summary = $("#eSum").value.trim(); current.evaluation = $("#eEval").value.trim(); }
+}
+$("#editBtn").addEventListener("click", () => {
+  const editing = $("#editBox").hidden;
+  if (editing){ $("#eCite").value = current.citation; $("#eSum").value = current.summary; $("#eEval").value = current.evaluation; }
+  else { readEdits(); $("#preview").innerHTML = entryHtml(current); }
+  $("#editBox").hidden = !editing; $("#preview").hidden = editing; $("#editBtn").textContent = editing ? "Done editing" : "Edit";
+});
+$("#copyOne").addEventListener("click", async () => { readEdits(); toast(await copyRich([current]) ? "Entry copied" : "Copy failed"); });
+$("#save").addEventListener("click", async () => {
+  readEdits();
+  const i = entries.findIndex(x => x.id === current.id);
+  const clean = {id: current.id, created: current.created, url: current.url, citation: current.citation, summary: current.summary, evaluation: current.evaluation};
+  if (i >= 0) entries[i] = clean; else entries.push(clean);
+  try { await store.save(clean); } catch { toast("Saved on this device only"); }
+  ls.set("rh.entries", entries);
+  renderList(); toast(i >= 0 ? "Entry updated" : "Saved to your bibliography");
+  $("#result").hidden = true; $("#form").reset(); status(""); window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+/* ---------- Bibliography list ---------- */
+const authorKey = e => plain(e.citation).toLowerCase();
+function sorted(){
+  const o = $("#order").value, a = entries.slice();
+  return o === "az" ? a.sort((x, y) => authorKey(x).localeCompare(authorKey(y))) : o === "new" ? a.sort((x, y) => y.created - x.created) : a.sort((x, y) => x.created - y.created);
+}
+function renderList(){
+  $("#count").textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+  const list = $("#list");
+  if (!entries.length){ list.innerHTML = '<div class="empty"><b>No entries yet</b>Write your first one on the New entry tab.</div>'; return; }
+  list.innerHTML = sorted().map((e, i) => `<div class="card"><div class="entry">${entryHtml(e, "Entry " + (i + 1) + " · added " + new Date(e.created).toLocaleDateString())}</div>
+    <div class="tools"><button data-act="copy" data-id="${esc(e.id)}">Copy</button><button data-act="edit" data-id="${esc(e.id)}">Edit</button>
+    ${/^https:\/\//.test(e.url) ? `<a class="btn" style="min-height:40px;padding:6px 14px;font-size:14px" href="${esc(e.url)}" target="_blank" rel="noopener">Open source</a>` : ""}
+    <button data-act="del" data-id="${esc(e.id)}">Delete</button></div></div>`).join("");
+}
+$("#order").addEventListener("change", renderList);
+$("#list").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-act]"); if (!b) return;
+  const e = entries.find(x => x.id === b.dataset.id); if (!e) return;
+  if (b.dataset.act === "copy") toast(await copyRich([e]) ? "Entry copied" : "Copy failed");
+  if (b.dataset.act === "edit"){ tab("new"); show(Object.assign({}, e), e.url); current.id = e.id; current.created = e.created; $("#editBtn").click(); }
+  if (b.dataset.act === "del"){
+    entries = entries.filter(x => x !== e); lastDeleted = e; ls.set("rh.entries", entries);
+    try { await store.remove(e.id); } catch {}
+    renderList(); toast("Entry deleted", true);
+  }
+});
+$("#undo").addEventListener("click", async () => {
+  if (!lastDeleted) return; entries.push(lastDeleted); ls.set("rh.entries", entries);
+  try { await store.save(lastDeleted); } catch {} lastDeleted = null; renderList(); toast("Entry restored");
+});
+$("#copyAll").addEventListener("click", async () => {
+  if (!entries.length){ toast("Nothing to copy yet"); return; }
+  toast(await copyRich(sorted()) ? `Copied ${entries.length} entries. Paste into Google Docs.` : "Copy failed");
+});
+$("#exportTxt").addEventListener("click", async () => {
+  if (!entries.length){ toast("Nothing to export yet"); return; }
+  const txt = toPlain(sorted()), name = "annotated-bibliography.txt";
+  if (downloads){ try { await downloads.save({filename: name, data: txt}); } catch (e){ if (e?.code !== "declined") toast("Download isn't available here. Use Copy all."); } return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: "text/plain"})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+
+/* ---------- Copying: rich text keeps italics and the hanging indent in Google Docs ---------- */
+const toPlain = list => list.map(e => `${plain(e.citation)}\n\n${e.summary}\n\n${e.evaluation}`).join("\n\n\n");
+const toHtml = list => `<div style="font-family:'Times New Roman',serif;font-size:12pt;line-height:2">` + list.map(e =>
+  `<p style="margin:0 0 0 0.5in;text-indent:-0.5in">${ital(e.citation)}</p><p style="margin:0;text-indent:0.5in">${esc(e.summary)}</p><p style="margin:0 0 24pt;text-indent:0.5in">${esc(e.evaluation)}</p>`).join("") + "</div>";
+async function copyRich(list){
+  try { await navigator.clipboard.write([new ClipboardItem({"text/html": new Blob([toHtml(list)], {type: "text/html"}), "text/plain": new Blob([toPlain(list)], {type: "text/plain"})})]); return true; }
+  catch { return copyText(toPlain(list)); }
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove(); return ok; }
+}
+
+/* ---------- Tabs, toast, settings ---------- */
+function tab(name){
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false"));
+  ["new", "list", "settings"].forEach(t => $("#tab-" + t).hidden = t !== name);
+  window.scrollTo({top: 0});
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => tab(b.dataset.tab)));
+let tt;
+function toast(msg, undo){ $("#toastMsg").textContent = msg; $("#undo").hidden = !undo; $("#toast").style.display = "flex"; clearTimeout(tt); tt = setTimeout(() => $("#toast").style.display = "none", undo ? 6000 : 2600); }
+$("#focus").value = settings.focus; $("#key").value = settings.key;
+$("#saveSettings").addEventListener("click", () => {
+  settings.focus = $("#focus").value.trim() || DEFAULT_FOCUS; settings.key = $("#key").value.trim();
+  ls.set("rh.settings", settings); renderMode(); toast("Settings saved");
+});
+$("#clearKey").addEventListener("click", () => { settings.key = ""; $("#key").value = ""; ls.set("rh.settings", settings); renderMode(); toast("Key removed"); });
+
+renderMode(); renderList();
+$("#storeNote").textContent = "Saved on this device.";
+
+/* ---------- Light up claude.ai features when the page runs there ---------- */
+(async () => {
+  const use = window.claude?.use; if (!use) return;
+  try { sample = await window.claude.use("sample"); } catch { sample = null; }
+  try { downloads = await window.claude.use("downloads"); } catch {}
+  renderMode();
+  try {
+    const db = await window.claude.use("db"), user = await window.claude.use("user");
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) return;
+    const col = db.doc(`data/users/${uid}/bib`).collection("entries");
+    const snap = await col.get();
+    const remote = snap.docs.map(d => d.data()).filter(Boolean);
+    store = {kind: "db", save: e => col.doc(e.id).set(e), remove: id => col.doc(id).delete()};
+    if (remote.length){ entries = remote.map(x => Object.assign({}, x)); ls.set("rh.entries", entries); }
+    else for (const e of entries) await col.doc(e.id).set(e);
+    $("#storeNote").textContent = "Saved to your claude.ai account, so it follows you across devices.";
+    renderList();
+  } catch {}
+})();
+
+/* ---------- Offline support when hosted on its own site ---------- */
+if ("serviceWorker" in navigator && !window.claude && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+}
+</script>
+</body>
+</html>
